@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Previsão do Tempo — Resultado</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <main class="page">
+    <section id="resultCard" class="card card-result" aria-live="polite">
+      <div class="temp-box">
+        <div id="weatherIcon" class="weather-icon" aria-hidden="true"></div>
+        <span id="temperature" class="temperature">--°</span>
+      </div>
+
+      <div class="location" id="locationName">Carregando...</div>
+
+      <button id="backBtn" class="icon-btn" title="Voltar à busca" aria-label="Voltar à busca">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-8.5z" fill="#fff"/>
+        </svg>
+      </button>
+
+      <div id="errorMsg" class="error" role="alert" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <script src="./assets/js/api.js" defer></script>
+</body>
+</html>

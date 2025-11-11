@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Previsão do Tempo — Buscar</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="card card-search" aria-label="Buscar cidade">
+      <h1 class="title">Previsão do Tempo</h1>
+
+      <form id="searchForm" class="search-form" autocomplete="off">
+        <div class="input-row">
+          <input id="cityInput" name="city" type="text" placeholder="Digite o nome da cidade" required />
+          <button type="submit" id="searchBtn" class="btn">Buscar</button>
+        </div>
+      </form>
+
+      <div id="errorMsg" class="error" role="alert" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <script src="./assets/js/api.js" defer></script>
+</body>
+</html>
