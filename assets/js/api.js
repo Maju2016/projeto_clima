@@ -1,11 +1,179 @@
-// api.js - busca de coordenadas + consulta de tempo, exibição de:
-// - nome da cidade
-// - temperatura (°C)
-// - descrição do clima (pt-BR)
-// - data e hora formatada
-// - ícone usando Weather Icons (carregado preferencialmente do link erikflowers.github.io, com fallback para CDN)
-// Além de tratamento de erros para cidade inválida, falhas na API e erros de rede.
-// Mantém o fluxo: index.html (busca) -> sessionStorage -> result.html (resultado)
+/**
+ * @fileoverview
+ * Lógica de interação e integração com as APIs Open‑Meteo utilizada pelo Projeto Clima.
+ * Contém inicializadores para as páginas (index.html e result.html), funções de
+ * consulta à API de geocodificação e ao endpoint de tempo atual, utilitários para
+ * mapeamento de códigos meteorológicos, formatação de data/hora e controle visual
+ * (ícones e tema dia/noite).
+ *
+ * Observação: as funções de fetch também estão encapsuladas em src/weather-api.js
+ * para facilitar testes unitários. O presente arquivo agrupa a lógica de UI e as
+ * chamadas de alta ordem que compõem o fluxo da aplicação.
+ *
+ * Principais funções documentadas abaixo:
+ *  - initSearchPage(): inicializa comportamento da página de busca (index.html).
+ *  - initResultPage(): inicializa comportamento da página de resultado (result.html).
+ *  - getCoordinates(query): realiza geocodificação via Open‑Meteo e retorna o primeiro resultado ou null.
+ *  - getCurrentWeather(latitude, longitude): consulta current_weather do Open‑Meteo e retorna o objeto ou null.
+ *
+ * Uso geral (resumo do fluxo):
+ *  1. Usuário insere nome da cidade em index.html → initSearchPage valida e chama getCoordinates.
+ *  2. Se cidade válida: grava dados em sessionStorage e redireciona para result.html.
+ *  3. Em result.html initResultPage lê sessionStorage, chama getCurrentWeather e renderiza temperatura, ícone e descrição.
+ *
+ * =============================================================================
+ * Documentação das funções públicas
+ * =============================================================================
+ */
+
+/**
+ * Realiza busca de geocodificação (Open‑Meteo) pelo nome de cidade e retorna
+ * o primeiro resultado encontrado.
+ *
+ * @async
+ * @function getCoordinates
+ * @param {string} query - Nome da cidade a ser pesquisada (ex.: "São Paulo").
+ * @returns {Promise<Object|null>} Uma Promise que resolve para o primeiro objeto
+ *   de geocodificação encontrado com ao menos as propriedades:
+ *   { name, latitude, longitude, country, admin1 }.
+ *   Resolve para `null` se a API responder com nenhum resultado (cidade não encontrada).
+ *
+ * @throws {Error} Lança um Error quando a API de geocodificação responde com
+ *   um status HTTP não-ok (ex.: 4xx/5xx). A mensagem contém o status: e.g.
+ *   "Geocoding API error: 500".
+ * @throws {TypeError|Error} Repropaga erros de rede (fetch rejeitado) — por exemplo,
+ *   quando não há conexão ou há bloqueio CORS.
+ *
+ * @example
+ * // Exemplo de uso:
+ * try {
+ *   const geo = await getCoordinates('Lisboa');
+ *   if (!geo) {
+ *     // cidade não encontrada — mostrar mensagem ao usuário
+ *   } else {
+ *     // usar geo.latitude e geo.longitude para consultar o tempo
+ *   }
+ * } catch (err) {
+ *   // tratar erro de rede ou erro de API
+ * }
+ */
+ 
+/**
+ * Consulta o tempo atual (current_weather) da API Open‑Meteo usando latitude e longitude.
+ *
+ * @async
+ * @function getCurrentWeather
+ * @param {number|string} latitude - Latitude da localização (ex.: -23.55). Pode ser string numérica.
+ * @param {number|string} longitude - Longitude da localização (ex.: -46.633). Pode ser string numérica.
+ * @returns {Promise<Object|null>} Uma Promise que resolve para o objeto `current_weather`
+ *   retornado pela API (ex.: { temperature, windspeed, weathercode, time }), ou `null`
+ *   se o JSON retornado não contiver `current_weather` (mudança de formato).
+ *
+ * @throws {Error} Lança `Error('Latitude ou longitude inválida')` se os parâmetros
+ *   não forem válidos (null/undefined ou não numéricos).
+ * @throws {Error} Lança `Error('Weather API error: <status>')` quando a API responde
+ *   com status HTTP não‑ok (ex.: 503).
+ * @throws {TypeError|Error} Repropaga erros de rede (fetch rejeitado).
+ *
+ * @example
+ * try {
+ *   const weather = await getCurrentWeather(-23.55, -46.63);
+ *   if (weather) {
+ *     console.log(`Temperatura: ${weather.temperature}°C`);
+ *   } else {
+ *     console.log('Dados meteorológicos não disponíveis para esta localização.');
+ *   }
+ * } catch (err) {
+ *   console.error('Erro ao buscar o tempo:', err);
+ * }
+ */
+
+/**
+ * Inicializa a página de busca (index.html), configurando listeners do formulário.
+ *
+ * @function initSearchPage
+ * @returns {void}
+ *
+ * @description
+ * - Valida o input do usuário (não vazio).
+ * - Chama getCoordinates para verificar existência da cidade.
+ * - Em caso de sucesso, salva os dados essenciais no sessionStorage e redireciona para result.html.
+ * - Em caso de cidade não encontrada, exibe mensagem de erro na mesma página (não redireciona).
+ *
+ * @example
+ * // Chamado automaticamente no DOMContentLoaded:
+ * initSearchPage();
+ */
+
+/**
+ * Inicializa a página de resultado (result.html), lendo sessionStorage e exibindo o resultado.
+ *
+ * @function initResultPage
+ * @returns {void}
+ *
+ * @description
+ * - Lê `sessionStorage.weatherGeo` (objeto com { name, latitude, longitude, country, admin1 }).
+ * - Chama getCurrentWeather para obter dados atuais do tempo.
+ * - Renderiza temperatura, descrição (pt-BR), ícone (Weather Icons) e data/hora formatada.
+ * - Aplica tema de fundo dia/noite com base na hora local retornada pela API.
+ * - Em caso de falha (dados ausentes / erro de API / rede), exibe mensagem de erro e limpa a UI.
+ *
+ * @example
+ * // Chamado automaticamente no DOMContentLoaded quando estiver em result.html:
+ * initResultPage();
+ */
+
+/**
+ * Converte weathercode (Open‑Meteo / WMO) para uma descrição em Português.
+ *
+ * @function weatherCodeToDescription
+ * @param {number} code - Código meteorológico retornado pela API (ex.: 0, 1, 45, 61, 95).
+ * @returns {string} Texto em português descrevendo a condição (ex.: "Céu limpo", "Chuva").
+ *
+ * @example
+ * const desc = weatherCodeToDescription(61); // "Chuva"
+ */
+
+/**
+ * Mapeia weathercode para a classe correspondente da biblioteca Weather Icons.
+ *
+ * @function weatherCodeToWIClass
+ * @param {number} code - Código meteorológico (Open‑Meteo).
+ * @param {boolean} isNight - Indicador se deve usar a variante noturna do ícone.
+ * @returns {string} Classe CSS da Weather Icons (ex.: "wi-day-sunny", "wi-rain").
+ *
+ * @example
+ * const cls = weatherCodeToWIClass(0, false); // "wi-day-sunny"
+ */
+
+/**
+ * Formata data/hora retornada pela API para uma string legível em pt-BR.
+ *
+ * @function formatWeatherDateTime
+ * @param {string} isoString - String ISO da API (ex.: "2025-10-13T14:05:00Z").
+ * @returns {string} Data/hora formatada (ex.: "segunda-feira, 13 de outubro de 2025, 14:05").
+ *
+ * @example
+ * const txt = formatWeatherDateTime('2025-10-13T14:05:00Z');
+ */
+
+/**
+ * Aplica estilo de fundo (dia/noite) no <body> conforme a hora informada.
+ *
+ * @function applyBackgroundByHour
+ * @param {number} hour - Hora local (0-23).
+ * @returns {void}
+ *
+ * @example
+ * applyBackgroundByHour(21); // aplica tema noturno
+ */
+
+/* ===== Observações finais =====
+ * - Todas as funções assíncronas capturam e lançam erros apropriados para que a camada de UI
+ *   (initSearchPage / initResultPage) possa exibir mensagens amigáveis ao usuário.
+ * - Para testes unitários, utilize o módulo isolado src/weather-api.js que exporta
+ *   getCoordinates e getCurrentWeather (métodos testáveis com mock de fetch).
+ */
 
 document.addEventListener('DOMContentLoaded', () => {
   const path = window.location.pathname;
