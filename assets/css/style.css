@@ -27,7 +27,7 @@ body{
   display:flex;
   align-items:flex-start;
   justify-content:center;
-  padding:48px 48px 48px 48px;
+  padding:48px 48px 24px 48px;
   overflow-y: auto;
 }
 
@@ -38,9 +38,10 @@ body{
   display:flex;
   gap:40px;
   align-items:center;
-  justify-content:center;
+  justify-content:space-between;
   flex-direction:column;
   margin-top: 20px;
+  min-height: calc(100vh - 96px);
 }
 
 /* cards */
@@ -235,4 +236,54 @@ body{
   .temperature{ font-size:48px; }
   .btn{ padding:10px 14px; }
   .weather-icon{ width:64px; height:64px; }
+}
+
+/* footer */
+.footer{
+  margin-top:32px;
+  padding:24px;
+  text-align:center;
+  max-width:640px;
+  width:92%;
+}
+
+.footer-text{
+  font-size:13px;
+  color:#5a7a8f;
+  line-height:1.6;
+  margin:8px 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.footer-icon{
+  font-size:16px;
+  flex-shrink:0;
+}
+
+.footer-link{
+  color:#2f6db7;
+  text-decoration:none;
+  font-weight:500;
+  transition:color 0.2s ease;
+}
+
+.footer-link:hover{
+  color:#1f4d6b;
+  text-decoration:underline;
+}
+
+@media (max-width:520px){
+  .footer{
+    padding:16px;
+    margin-top:24px;
+  }
+  .footer-text{
+    font-size:12px;
+    flex-direction:column;
+    gap:4px;
+  }
 }

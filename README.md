@@ -1,195 +1,387 @@
-# Projeto Clima
+# 🌤️ Projeto Clima
+
+> Aplicação web para consulta de previsão do tempo em tempo real
 
 ---
 
-## 1. Descrição
+## 📋 Índice
 
-O **Projeto Clima** é um aplicativo simples de previsão do tempo construído com HTML, CSS e JavaScript puro. A aplicação permite buscar uma cidade, validar sua existência por meio da API de geocodificação do Open‑Meteo e, quando encontrada, exibir a temperatura atual, descrição do clima, um ícone representativo e a data/hora da medição.
-
-Objetivos do projeto:
-- Demonstrar consumo de APIs REST (Open‑Meteo).
-- Separar a lógica de API (módulo testável) da lógica de UI.
-- Manter código testável com Jest.
-- Oferecer UX simples: busca → validação → resultado.
-
----
-
-## 2. Funcionalidades principais
-
-- Validação do nome da cidade via Geocoding (Open‑Meteo).
-- Consulta ao endpoint Open‑Meteo (`current_weather=true`) para obter temperatura, weathercode e horário.
-- Exibição de:
-  - Nome da cidade (e país quando disponível);
-  - Temperatura em °C;
-  - Descrição do clima em PT‑BR;
-  - Ícone meteorológico (Weather Icons);
-  - Data e hora formatadas (hora local).
-- Uso de `sessionStorage` para transferência segura e temporária entre `index.html` e `result.html`.
-- Tratamento de erros: cidade inválida, falha de API e erro de rede.
-- Troca de tema (fundo) conforme horário local (dia/noite).
-- Testes unitários com Jest para as funções que fazem fetch (mock de `fetch`).
+- [Sobre o Projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Demonstração](#demonstração)
+- [Tecnologias Utilizadas](#tecnologias-utilizadas)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação e Execução](#instalação-e-execução)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Como Usar](#como-usar)
+- [Testes](#testes)
+- [Segurança e Privacidade](#segurança-e-privacidade)
+- [Licenciamento](#licenciamento)
+- [Contribuindo](#contribuindo)
+- [Contato](#contato)
 
 ---
 
-## 3. Estrutura do projeto
+## 🎯 Sobre o Projeto
 
-Exemplo da árvore de arquivos (principais itens):
+O **Projeto Clima** é uma aplicação web moderna e responsiva que permite aos usuários consultar informações meteorológicas em tempo real de qualquer cidade do mundo. Desenvolvido com HTML5, CSS3 e JavaScript vanilla, o projeto demonstra boas práticas de desenvolvimento front-end, consumo de APIs REST e arquitetura testável.
 
-- index.html
-- result.html
-- assets/
-  - css/
-    - style.css
-  - js/
-    - api.js
-  - weather-icons/ (opcional, recomendado)
-    - css/weather-icons.min.css
-    - font/*.woff2, .woff, .ttf, .svg, .eot
-- src/
-  - weather-api.js            (módulo testável: getCoordinates, getCurrentWeather)
-- tests/
-  - api.test.js               (testes Jest)
-- package.json
-- README.md
+### Objetivos
 
-Observação: `src/weather-api.js` contém as funções testáveis (isoladas de DOM). `assets/js/api.js` contém a lógica de UI e integra com `src/weather-api.js` indiretamente.
+- 🌍 Fornecer informações climáticas precisas e atualizadas
+- 🧪 Demonstrar código testável e manutenível com Jest
+- 🎨 Oferecer interface moderna e intuitiva
+- 🔒 Implementar práticas de segurança e privacidade
+- ♿ Garantir acessibilidade e responsividade
 
 ---
 
-## 4. Tecnologias utilizadas
+## ✨ Funcionalidades
 
-- HTML, CSS, JavaScript (Vanilla)
-- API externa: Open‑Meteo (geocoding + forecast)
-- Ícones: Weather Icons (local ou CDN)
-- Testes: Jest (Node.js)
-- Servidor de desenvolvimento: http-server, python -m http.server (recomendado para servir fontes)
+### Principais Recursos
 
----
+- ✅ **Busca de Cidades**: Validação em tempo real via API de geocodificação
+- 🌡️ **Temperatura Atual**: Exibição da temperatura com mínima do dia
+- 📅 **Previsão 5 Dias**: Visualização dos próximos 5 dias com máx/mín
+- 🎨 **Tema Dinâmico**: Troca automática de cores entre dia/noite
+- 🌐 **Internacionalização**: Interface e dados em Português (PT-BR)
+- ⚡ **Performance**: Carregamento rápido e otimizado
+- 🔐 **Privacidade**: Dados temporários em sessionStorage (não persistidos)
 
-## 5. Requisitos
+### Informações Exibidas
 
-- Navegador moderno (Chrome, Firefox, Edge)
-- Node.js (para executar testes com Jest)
-- (Opcional) Python (para servidor simples)
-- Conexão com Internet para chamadas reais à API Open‑Meteo (os testes usam mocks)
-
----
-
-## 6. Instalação e execução local
-
-1. Clone ou abra a pasta do projeto localmente.
-2. (Opcional) Instale dependências de dev para testes:
-   ```bash
-   npm install --save-dev jest
-   ```
-3. Servir os arquivos localmente (recomendado para evitar problemas de fontes via `file://`):
-   - Com Node.js:
-     ```bash
-     npx http-server -c-1
-     ```
-   - Ou com Python:
-     ```bash
-     python -m http.server 8000
-     ```
-4. Abra no navegador:
-   ```
-   http://localhost:8080
-   ```
-   (ou a porta indicada pelo servidor)
-
-> Observação: abrir `index.html` por duplo clique (protocolo `file://`) pode impedir o carregamento de fontes (Weather Icons). Use um servidor local.
+- 📍 Nome da cidade, estado e país
+- 🌡️ Temperatura atual em °C
+- 🌡️ Temperatura mínima do dia atual
+- ☁️ Condição climática (ex: Nublado, Chuva, Céu limpo)
+- 🎨 Ícone meteorológico representativo
+- 📅 Data e hora da medição (fuso local)
+- 📊 Previsão estendida de 5 dias
 
 ---
 
-## 7. Como usar
+## 🖼️ Demonstração
 
-1. Abra `index.html`.
-2. Digite o nome da cidade no campo de busca e clique em "Buscar".
-3. Se a cidade não existir, a aplicação exibirá uma mensagem de erro na mesma tela.
-4. Se encontrada, a aplicação salva a localização no `sessionStorage` e redireciona para `result.html`, exibindo:
-   - Temperatura (°C);
-   - Nome da cidade, país;
-   - Descrição do clima em PT‑BR;
-   - Ícone meteorológico;
-   - Data e hora da medição (formato local).
-5. Use o botão "Voltar" na tela de resultado para retornar à busca (limpa `sessionStorage`).
-
----
-
-## 8. Execução de testes (Jest)
-
-1. Instale o Jest (se ainda não):
-   ```bash
-   npm install --save-dev jest
-   ```
-2. Adicione script ao `package.json`:
-   ```json
-   "scripts": {
-     "test": "jest"
-   }
-   ```
-3. Execute os testes:
-   ```bash
-   npm test
-   ```
-
-Arquivos relevantes:
-- `src/weather-api.js` — funções testadas (getCoordinates e getCurrentWeather)
-- `tests/api.test.js` — testes Jest com mock de `fetch`
-
-Os testes cobrem cenários como cidade válida, cidade inexistente, entrada vazia, falhas da API, erro de rede e mudança no formato de resposta.
-
----
-
-## 9. Weather Icons (instalação local recomendada)
-
-Para evitar dependência de CDN e problemas de CORS, recomenda-se copiar os arquivos da biblioteca Weather Icons para o projeto:
-
-Estrutura sugerida:
+### Tela de Busca
 ```
-assets/weather-icons/
-  css/weather-icons.min.css
-  font/weathericons-regular-webfont.woff2
-  font/weathericons-regular-webfont.woff
-  font/weathericons-regular-webfont.ttf
-  font/weathericons-regular-webfont.svg
-  font/weathericons-regular-webfont.eot
+┌─────────────────────────────────┐
+│     Previsão do Tempo           │
+│                                 │
+│  ┌─────────────────┐ ┌──────┐   │
+│  │ Digite a cidade │ │Buscar│   │
+│  └─────────────────┘ └──────┘   │
+│                                 │
+│ 🔒 Privacidade garantida        │
+│ 📡 API Open-Meteo (CC BY 4.0)   │
+└─────────────────────────────────┘
 ```
 
-- O arquivo `assets/js/api.js` tenta carregar `assets/weather-icons/css/weather-icons.min.css` localmente e usa fallback para CDN se necessário.
-- Para testar localmente, sirva o projeto via servidor HTTP.
+### Tela de Resultado
+```
+┌─────────────────────────────────┐
+│     Previsão do Tempo           │
+│                                 │
+│      ☁️  22° / 18°              │
+│                                 │
+│     São Paulo, Brasil           │
+│         Nublado                 │
+│  domingo, 2 de novembro 2025    │
+│                                 │
+│      Próximos Dias              │
+│  ┌───────────────────────────┐  │
+│  │ Segunda │ ⛈️  │ 23° / 19° │  │
+│  │ Terça   │ 🌫️  │ 28° / 18° │  │
+│  │ Quarta  │ 🌧️  │ 29° / 17° │  │
+│  │ Quinta  │ 🌧️  │ 21° / 15° │  │
+│  └───────────────────────────┘  │
+│          🏠 Voltar              │
+└─────────────────────────────────┘
+```
 
 ---
 
-## 10. Boas práticas e recomendações
+## 🛠️ Tecnologias Utilizadas
 
-- Separe responsabilidades: mantenha lógica de API em `src/` e lógica de UI em `assets/js/`.
-- Use `AbortController` e timeout para chamadas `fetch` (evita requisições pendentes).
-- Normalize erros (HTTP vs network vs timeout) e exiba mensagens amigáveis ao usuário enquanto loga detalhes no console.
-- Centralize mapeamentos (weathercode → descrição/ícone) em um arquivo para facilitar manutenção e testes.
-- Não armazene segredos no cliente; `sessionStorage` é apenas para dados temporários por aba.
+### Front-end
+- **HTML5**: Estrutura semântica e acessível
+- **CSS3**: Estilização moderna com gradientes e sombras
+- **JavaScript ES6+**: Lógica de aplicação e consumo de API
+
+### APIs Externas
+- **Open-Meteo API**: Dados meteorológicos gratuitos
+  - Geocoding API: Validação e coordenadas de cidades
+  - Forecast API: Dados de temperatura e condições climáticas
+
+### Bibliotecas
+- **Weather Icons 2.0.10**: Ícones meteorológicos (Licença SIL OFL 1.1)
+- **Google Fonts - Poppins**: Tipografia moderna
+
+### Testes
+- **Jest**: Framework de testes unitários
+- **Node.js**: Ambiente de execução para testes
 
 ---
 
-## 11. Contribuição
+## 📦 Pré-requisitos
 
-Contribuições são bem-vindas! Fluxo sugerido:
+Antes de começar, certifique-se de ter instalado:
 
-1. Fork o repositório.
-2. Crie uma branch:
+- **Navegador moderno** (Chrome 90+, Firefox 88+, Edge 90+, Safari 14+)
+- **Node.js 14+** (apenas para executar testes)
+- **npm ou yarn** (gerenciador de pacotes)
+- **Conexão com Internet** (para chamadas à API Open-Meteo)
+
+### Opcional
+- **Python 3.x** ou **http-server** (para servidor local)
+
+---
+
+## 🚀 Instalação e Execução
+
+### 1. Clone o Repositório
+
+```bash
+git clone https://github.com/Maju2016/projeto-clima.git
+cd projeto-clima
+```
+
+### 2. Instale as Dependências (para testes)
+
+```bash
+npm install
+```
+
+### 3. Execute o Servidor Local
+
+#### Opção A: Com Node.js (http-server)
+```bash
+npx http-server -c-1 -p 8080
+```
+
+#### Opção B: Com Python
+```bash
+python -m http.server 8080
+```
+
+#### Opção C: Com PHP
+```bash
+php -S localhost:8080
+```
+
+### 4. Acesse no Navegador
+
+Abra seu navegador e acesse:
+```
+http://localhost:8080
+```
+
+> ⚠️ **Importante**: Não abra o arquivo `index.html` diretamente via duplo clique (protocolo `file://`). Isso pode causar problemas com CORS e carregamento de fontes. Use sempre um servidor HTTP local.
+
+---
+
+## 📁 Estrutura do Projeto
+
+```
+projeto-clima/
+├── index.html              # Página de busca
+├── result.html             # Página de resultados
+├── assets/
+│   ├── css/
+│   │   └── style.css       # Estilos globais
+│   ├── js/
+│   │   └── api.js          # Lógica de UI e integração
+│   └── weather-icons/      # Biblioteca de ícones (local)
+│       ├── css/
+│       │   └── weather-icons.min.css
+│       └── font/
+│           ├── *.woff2
+│           ├── *.woff
+│           ├── *.ttf
+│           └── *.svg
+├── src/
+│   └── weather-api.js      # Módulo testável (funções puras)
+├── tests/
+│   └── api.test.js         # Testes unitários com Jest
+├── package.json            # Configuração do projeto
+├── LICENSE                 # Licença MIT
+├── NOTICE.md               # Atribuições de terceiros
+└── README.md               # Este arquivo
+```
+
+---
+
+## 📖 Como Usar
+
+### Passo a Passo
+
+1. **Acesse a aplicação** no navegador
+2. **Digite o nome da cidade** no campo de busca (ex: "São Paulo", "Lisboa", "Tokyo")
+3. **Clique em "Buscar"** ou pressione Enter
+4. **Aguarde a validação**: A aplicação verifica se a cidade existe
+5. **Visualize os resultados**:
+   - Temperatura atual e mínima do dia
+   - Condição climática com ícone
+   - Data e hora da medição
+   - Previsão para os próximos 5 dias
+6. **Retorne à busca** clicando no botão 🏠 (Voltar)
+
+### Tratamento de Erros
+
+A aplicação exibe mensagens amigáveis em casos de:
+- ❌ Cidade não encontrada
+- 🌐 Erro de conexão com a API
+- ⚠️ Falha temporária do serviço
+- 📝 Campo de busca vazio
+
+---
+
+## 🧪 Testes
+
+### Executar Todos os Testes
+
+```bash
+npm test
+```
+
+### Executar Testes em Modo Watch
+
+```bash
+npm test -- --watch
+```
+
+### Cobertura de Código
+
+```bash
+npm test -- --coverage
+```
+
+### Testes Implementados
+
+O projeto inclui testes unitários para:
+
+- ✅ Validação de entrada (cidade vazia, caracteres especiais)
+- ✅ Busca de coordenadas via Geocoding API
+- ✅ Consulta de dados meteorológicos
+- ✅ Tratamento de erros HTTP (404, 500, 429)
+- ✅ Tratamento de erros de rede (timeout, offline)
+- ✅ Mudança de formato de resposta da API
+
+**Arquivo de testes**: `tests/api.test.js`  
+**Módulo testado**: `src/weather-api.js`
+
+---
+
+## 🔒 Segurança e Privacidade
+
+### Medidas Implementadas
+
+#### Privacidade de Dados
+- 🔐 **Sem armazenamento persistente**: Dados são salvos apenas em `sessionStorage` (por sessão)
+- 🗑️ **Limpeza automática**: Dados são removidos ao fechar a aba ou voltar à busca
+- 🚫 **Sem cookies**: A aplicação não utiliza cookies
+- 🌐 **Sem rastreamento**: Não há analytics ou rastreadores de terceiros
+
+#### Segurança de API
+- ✅ **API pública**: Open-Meteo não requer chaves de API
+- 🔒 **HTTPS obrigatório**: Todas as chamadas usam protocolo seguro
+- ⏱️ **Timeout configurado**: Evita requisições pendentes
+- 🚦 **Validação de entrada**: Previne injeção de código
+
+#### Conformidade
+- 📋 **LGPD**: Não coleta dados pessoais identificáveis
+- 🇪🇺 **GDPR**: Não armazena ou processa dados de usuários
+- 📄 **Transparência**: Avisos de privacidade visíveis na interface
+
+### Avisos ao Usuário
+
+A aplicação exibe avisos claros:
+- 🔒 "Esta aplicação não coleta, armazena ou compartilha dados pessoais"
+- 📡 "Dados meteorológicos fornecidos por Open-Meteo.com sob licença CC BY 4.0"
+
+Para mais detalhes, consulte o [Relatório de Segurança](docs/SECURITY_AUDIT.md) (se disponível).
+
+---
+
+## 📜 Licenciamento
+
+### Licença do Projeto
+
+Este projeto está licenciado sob a **MIT License** - veja o arquivo [LICENSE](LICENSE) para detalhes.
+
+### Dependências e Atribuições
+
+#### APIs Utilizadas
+- **Open-Meteo API**: Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  - Geocoding API
+  - Weather Forecast API
+
+#### Bibliotecas de Terceiros
+- **Weather Icons 2.0.10**: Licença [SIL OFL 1.1](https://scripts.sil.org/OFL)
+  - Autor: Erik Flowers
+  - Website: https://erikflowers.github.io/weather-icons/
+
+#### Fontes
+- **Poppins**: Google Fonts (Licença Open Font License)
+
+Para atribuições completas, consulte [NOTICE.md](NOTICE.md).
+
+---
+
+## 🤝 Contribuindo
+
+Contribuições são muito bem-vindas! 🎉
+
+### Como Contribuir
+
+1. **Fork** o repositório
+2. **Crie uma branch** para sua feature:
    ```bash
-   git checkout -b feature/nome-da-feature
+   git checkout -b feature/minha-feature
    ```
-3. Faça commits claros.
-4. Rode os testes (`npm test`) antes de abrir o PR.
-5. Abra um Pull Request explicando as alterações.
+3. **Commit suas mudanças**:
+   ```bash
+   git commit -m 'Adiciona nova feature'
+   ```
+4. **Push para a branch**:
+   ```bash
+   git push origin feature/minha-feature
+   ```
+5. **Abra um Pull Request**
 
-Sugestão de branch para documentação/refatoração: `04_doc_review`.
+### Diretrizes
+
+- ✅ Siga o estilo de código existente
+- ✅ Adicione testes para novas funcionalidades
+- ✅ Atualize a documentação conforme necessário
+- ✅ Certifique-se de que todos os testes passam (`npm test`)
+- ✅ Escreva mensagens de commit claras e descritivas
+
+### Código de Conduta
+
+Este projeto adota o [Contributor Covenant](https://www.contributor-covenant.org/). Ao participar, você concorda em seguir seus termos.
 
 ---
 
-## 12. Contato
+## 📞 Contato
 
-Desenvolvido por [**Maria Julia**](https://github.com/Maju2016)
-Para dúvidas, sugestões ou colaborações: abra uma issue no repositório ou entre em contato pelo GitHub.
+**Desenvolvido por**: [Maria Julia](https://github.com/Maju2016)
 
+### Canais de Comunicação
+
+- 💼 **GitHub**: [@Maju2016](https://github.com/Maju2016)
+
+---
+
+## 📚 Recursos Adicionais
+
+- [Documentação Open-Meteo](https://open-meteo.com/en/docs)
+- [Weather Icons - Documentação](https://erikflowers.github.io/weather-icons/)
+- [MDN Web Docs - Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)
+- [Jest - Documentação](https://jestjs.io/docs/getting-started)
+
+---
+
+
+**⭐ Se este projeto foi útil para você, considere dar uma estrela no repositório! ⭐**
+
+Feito com ❤️ por [Maria Julia](https://github.com/Maju2016)
