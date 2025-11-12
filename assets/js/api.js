@@ -1,178 +1,10 @@
 /**
- * @fileoverview
- * Lógica de interação e integração com as APIs Open‑Meteo utilizada pelo Projeto Clima.
- * Contém inicializadores para as páginas (index.html e result.html), funções de
- * consulta à API de geocodificação e ao endpoint de tempo atual, utilitários para
- * mapeamento de códigos meteorológicos, formatação de data/hora e controle visual
- * (ícones e tema dia/noite).
+ * assets/js/api.js
+ * UI logic for index.html and result.html (keeps behavior previously described).
+ * This file includes a function to fetch a 5-day forecast (starting tomorrow),
+ * renders daily max/min temperatures and icons, and keeps day/night background logic.
  *
- * Observação: as funções de fetch também estão encapsuladas em src/weather-api.js
- * para facilitar testes unitários. O presente arquivo agrupa a lógica de UI e as
- * chamadas de alta ordem que compõem o fluxo da aplicação.
- *
- * Principais funções documentadas abaixo:
- *  - initSearchPage(): inicializa comportamento da página de busca (index.html).
- *  - initResultPage(): inicializa comportamento da página de resultado (result.html).
- *  - getCoordinates(query): realiza geocodificação via Open‑Meteo e retorna o primeiro resultado ou null.
- *  - getCurrentWeather(latitude, longitude): consulta current_weather do Open‑Meteo e retorna o objeto ou null.
- *
- * Uso geral (resumo do fluxo):
- *  1. Usuário insere nome da cidade em index.html → initSearchPage valida e chama getCoordinates.
- *  2. Se cidade válida: grava dados em sessionStorage e redireciona para result.html.
- *  3. Em result.html initResultPage lê sessionStorage, chama getCurrentWeather e renderiza temperatura, ícone e descrição.
- *
- * =============================================================================
- * Documentação das funções públicas
- * =============================================================================
- */
-
-/**
- * Realiza busca de geocodificação (Open‑Meteo) pelo nome de cidade e retorna
- * o primeiro resultado encontrado.
- *
- * @async
- * @function getCoordinates
- * @param {string} query - Nome da cidade a ser pesquisada (ex.: "São Paulo").
- * @returns {Promise<Object|null>} Uma Promise que resolve para o primeiro objeto
- *   de geocodificação encontrado com ao menos as propriedades:
- *   { name, latitude, longitude, country, admin1 }.
- *   Resolve para `null` se a API responder com nenhum resultado (cidade não encontrada).
- *
- * @throws {Error} Lança um Error quando a API de geocodificação responde com
- *   um status HTTP não-ok (ex.: 4xx/5xx). A mensagem contém o status: e.g.
- *   "Geocoding API error: 500".
- * @throws {TypeError|Error} Repropaga erros de rede (fetch rejeitado) — por exemplo,
- *   quando não há conexão ou há bloqueio CORS.
- *
- * @example
- * // Exemplo de uso:
- * try {
- *   const geo = await getCoordinates('Lisboa');
- *   if (!geo) {
- *     // cidade não encontrada — mostrar mensagem ao usuário
- *   } else {
- *     // usar geo.latitude e geo.longitude para consultar o tempo
- *   }
- * } catch (err) {
- *   // tratar erro de rede ou erro de API
- * }
- */
- 
-/**
- * Consulta o tempo atual (current_weather) da API Open‑Meteo usando latitude e longitude.
- *
- * @async
- * @function getCurrentWeather
- * @param {number|string} latitude - Latitude da localização (ex.: -23.55). Pode ser string numérica.
- * @param {number|string} longitude - Longitude da localização (ex.: -46.633). Pode ser string numérica.
- * @returns {Promise<Object|null>} Uma Promise que resolve para o objeto `current_weather`
- *   retornado pela API (ex.: { temperature, windspeed, weathercode, time }), ou `null`
- *   se o JSON retornado não contiver `current_weather` (mudança de formato).
- *
- * @throws {Error} Lança `Error('Latitude ou longitude inválida')` se os parâmetros
- *   não forem válidos (null/undefined ou não numéricos).
- * @throws {Error} Lança `Error('Weather API error: <status>')` quando a API responde
- *   com status HTTP não‑ok (ex.: 503).
- * @throws {TypeError|Error} Repropaga erros de rede (fetch rejeitado).
- *
- * @example
- * try {
- *   const weather = await getCurrentWeather(-23.55, -46.63);
- *   if (weather) {
- *     console.log(`Temperatura: ${weather.temperature}°C`);
- *   } else {
- *     console.log('Dados meteorológicos não disponíveis para esta localização.');
- *   }
- * } catch (err) {
- *   console.error('Erro ao buscar o tempo:', err);
- * }
- */
-
-/**
- * Inicializa a página de busca (index.html), configurando listeners do formulário.
- *
- * @function initSearchPage
- * @returns {void}
- *
- * @description
- * - Valida o input do usuário (não vazio).
- * - Chama getCoordinates para verificar existência da cidade.
- * - Em caso de sucesso, salva os dados essenciais no sessionStorage e redireciona para result.html.
- * - Em caso de cidade não encontrada, exibe mensagem de erro na mesma página (não redireciona).
- *
- * @example
- * // Chamado automaticamente no DOMContentLoaded:
- * initSearchPage();
- */
-
-/**
- * Inicializa a página de resultado (result.html), lendo sessionStorage e exibindo o resultado.
- *
- * @function initResultPage
- * @returns {void}
- *
- * @description
- * - Lê `sessionStorage.weatherGeo` (objeto com { name, latitude, longitude, country, admin1 }).
- * - Chama getCurrentWeather para obter dados atuais do tempo.
- * - Renderiza temperatura, descrição (pt-BR), ícone (Weather Icons) e data/hora formatada.
- * - Aplica tema de fundo dia/noite com base na hora local retornada pela API.
- * - Em caso de falha (dados ausentes / erro de API / rede), exibe mensagem de erro e limpa a UI.
- *
- * @example
- * // Chamado automaticamente no DOMContentLoaded quando estiver em result.html:
- * initResultPage();
- */
-
-/**
- * Converte weathercode (Open‑Meteo / WMO) para uma descrição em Português.
- *
- * @function weatherCodeToDescription
- * @param {number} code - Código meteorológico retornado pela API (ex.: 0, 1, 45, 61, 95).
- * @returns {string} Texto em português descrevendo a condição (ex.: "Céu limpo", "Chuva").
- *
- * @example
- * const desc = weatherCodeToDescription(61); // "Chuva"
- */
-
-/**
- * Mapeia weathercode para a classe correspondente da biblioteca Weather Icons.
- *
- * @function weatherCodeToWIClass
- * @param {number} code - Código meteorológico (Open‑Meteo).
- * @param {boolean} isNight - Indicador se deve usar a variante noturna do ícone.
- * @returns {string} Classe CSS da Weather Icons (ex.: "wi-day-sunny", "wi-rain").
- *
- * @example
- * const cls = weatherCodeToWIClass(0, false); // "wi-day-sunny"
- */
-
-/**
- * Formata data/hora retornada pela API para uma string legível em pt-BR.
- *
- * @function formatWeatherDateTime
- * @param {string} isoString - String ISO da API (ex.: "2025-10-13T14:05:00Z").
- * @returns {string} Data/hora formatada (ex.: "segunda-feira, 13 de outubro de 2025, 14:05").
- *
- * @example
- * const txt = formatWeatherDateTime('2025-10-13T14:05:00Z');
- */
-
-/**
- * Aplica estilo de fundo (dia/noite) no <body> conforme a hora informada.
- *
- * @function applyBackgroundByHour
- * @param {number} hour - Hora local (0-23).
- * @returns {void}
- *
- * @example
- * applyBackgroundByHour(21); // aplica tema noturno
- */
-
-/* ===== Observações finais =====
- * - Todas as funções assíncronas capturam e lançam erros apropriados para que a camada de UI
- *   (initSearchPage / initResultPage) possa exibir mensagens amigáveis ao usuário.
- * - Para testes unitários, utilize o módulo isolado src/weather-api.js que exporta
- *   getCoordinates e getCurrentWeather (métodos testáveis com mock de fetch).
+ * Note: For unit tests we use src/weather-api.js. The functions here are used by the UI.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -207,10 +39,9 @@ function initSearchPage() {
       if (!geo) {
         showError('Cidade não encontrada. Tente novamente.');
         setButtonLoading(false);
-        return; // NÃO redireciona
+        return;
       }
 
-      // armazenar dados essenciais da localização
       const geoToStore = {
         name: geo.name || city,
         latitude: geo.latitude,
@@ -221,7 +52,6 @@ function initSearchPage() {
       sessionStorage.setItem('weatherGeo', JSON.stringify(geoToStore));
 
       searchBtn.textContent = 'Abrindo...';
-      // redireciona para a página de resultado
       window.location.href = 'result.html';
     } catch (err) {
       console.error('Erro durante geocodificação:', err);
@@ -256,36 +86,10 @@ function initResultPage() {
   const errorMsg = document.getElementById('errorMsg');
   const backBtn = document.getElementById('backBtn');
   const weatherIconEl = document.getElementById('weatherIcon');
+  const descEl = document.getElementById('weatherDesc');
+  const datetimeEl = document.getElementById('weatherDatetime');
+  const forecastContainer = document.getElementById('forecastContainer');
 
-  // Elementos dinâmicos que vamos inserir (descrição e datetime)
-  let descEl = document.getElementById('weatherDesc');
-  let datetimeEl = document.getElementById('weatherDatetime');
-
-  // criar elementos se não existirem
-  if (!descEl) {
-    descEl = document.createElement('div');
-    descEl.id = 'weatherDesc';
-    descEl.style.marginTop = '8px';
-    descEl.style.fontSize = '16px';
-    descEl.style.color = '#2b3f4f';
-    descEl.style.fontWeight = '500';
-    if (locationNameEl && locationNameEl.parentNode) {
-      locationNameEl.parentNode.insertBefore(descEl, locationNameEl.nextSibling);
-    }
-  }
-
-  if (!datetimeEl) {
-    datetimeEl = document.createElement('div');
-    datetimeEl.id = 'weatherDatetime';
-    datetimeEl.style.marginTop = '6px';
-    datetimeEl.style.fontSize = '13px';
-    datetimeEl.style.color = '#6b8598';
-    if (descEl && descEl.parentNode) {
-      descEl.parentNode.insertBefore(datetimeEl, descEl.nextSibling);
-    }
-  }
-
-  // carregar CSS da biblioteca Weather Icons (prefere erikflowers github pages, com fallback)
   loadWeatherIconsCSS();
 
   const stored = sessionStorage.getItem('weatherGeo');
@@ -305,7 +109,6 @@ function initResultPage() {
     return;
   }
 
-  // busca e exibe
   loadAndShow(geo);
 
   backBtn.addEventListener('click', () => {
@@ -319,6 +122,7 @@ function initResultPage() {
       temperatureEl.textContent = '--°';
       descEl.textContent = '';
       datetimeEl.textContent = '';
+      forecastContainer.innerHTML = '';
 
       const weather = await getCurrentWeather(geoObj.latitude, geoObj.longitude);
       if (!weather) {
@@ -326,42 +130,57 @@ function initResultPage() {
         return;
       }
 
-      // temperatura
-      const temp = Math.round(Number(weather.temperature));
-      temperatureEl.textContent = `${temp}°`;
+      // Buscar dados do dia atual para pegar min/max
+      const todayData = await getTodayMinMax(geoObj.latitude, geoObj.longitude);
 
-      // local
+      // Temperatura atual
+      const temp = Math.round(Number(weather.temperature));
+      
+      // Exibir temperatura com min/max se disponível
+      if (todayData && todayData.min != null && todayData.max != null) {
+        temperatureEl.innerHTML = `${temp}° <span style="font-size:28px;color:#6b8598;font-weight:400">/ ${Math.round(todayData.min)}°</span>`;
+      } else {
+        temperatureEl.textContent = `${temp}°`;
+      }
+
+      // Local
       locationNameEl.textContent = formatLocation(geoObj);
 
-      // descrição em português baseada no weathercode
+      // Descrição em português baseada no weathercode
       const code = Number(weather.weathercode);
       const description = weatherCodeToDescription(code);
       descEl.textContent = description;
 
-      // ícone via Weather Icons (usa classes wi wi-*)
+      // Ícone via Weather Icons
       const isNight = isNightTime(weather.time);
       const iconClass = weatherCodeToWIClass(code, isNight);
       weatherIconEl.innerHTML = `<i class="wi ${iconClass}" aria-hidden="true" style="font-size:64px;color:#2f6db7"></i>`;
 
-      // accessibility: set role and aria-label on the icon element
       const iconEl = weatherIconEl.querySelector('i');
       if (iconEl) {
         iconEl.setAttribute('role', 'img');
         iconEl.setAttribute('aria-label', description);
       }
 
-      // data e hora formatada (timezone=auto garante hora local)
+      // Data e hora formatada
       const dateTimeText = formatWeatherDateTime(weather.time);
       datetimeEl.textContent = dateTimeText;
 
-      // troca de cor de fundo conforme horário local (dia/noite)
+      // Troca de cor de fundo conforme horário local
       applyBackgroundByHour(getHourFromISO(weather.time));
+
+      // Carregar previsão 5 dias (começando amanhã) e renderizar
+      const daily = await getFiveDayForecast(geoObj.latitude, geoObj.longitude);
+      if (daily) {
+        renderFiveDayForecast(daily);
+      } else {
+        console.warn('Previsão 5 dias não disponível');
+      }
 
       clearError();
     } catch (err) {
       console.error('Erro ao buscar/mostrar weather:', err);
       if (err.name === 'TypeError') {
-        // provável erro de rede (fetch rejeitado)
         showErrorAndBack('Erro de rede. Verifique sua conexão e tente novamente.');
       } else {
         showErrorAndBack('Erro ao consultar a API. Verifique sua conexão e volte para tentar novamente.');
@@ -379,6 +198,7 @@ function initResultPage() {
     weatherIconEl.innerHTML = '';
     descEl.textContent = '';
     datetimeEl.textContent = '';
+    forecastContainer.innerHTML = '';
   }
   function clearError() {
     if (errorMsg) {
@@ -390,7 +210,6 @@ function initResultPage() {
 
 /* ------------------ Helpers (comum) ------------------ */
 
-// buscar coordenadas (Open-Meteo Geocoding)
 async function getCoordinates(query) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=pt`;
   let res;
@@ -398,7 +217,7 @@ async function getCoordinates(query) {
     res = await fetch(url);
   } catch (err) {
     console.error('Network error on geocoding fetch:', err);
-    throw err; // será tratado no chamador
+    throw err;
   }
   if (!res.ok) {
     console.warn('Geocoding API returned non-ok status', res.status);
@@ -409,7 +228,6 @@ async function getCoordinates(query) {
   return data.results[0];
 }
 
-// buscar tempo atual (Open-Meteo) com timezone=auto para obter hora local
 async function getCurrentWeather(latitude, longitude) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&current_weather=true&timezone=auto`;
   let res;
@@ -427,18 +245,126 @@ async function getCurrentWeather(latitude, longitude) {
   return data.current_weather ?? null;
 }
 
-function formatLocation(geo) {
-  if (!geo) return '';
-  const name = geo.name || '';
-  const country = geo.country || '';
-  return `${name}${country ? ', ' + country : ''}`;
+/**
+ * Busca temperatura mínima e máxima do dia atual
+ */
+async function getTodayMinMax(latitude, longitude) {
+  const today = new Date().toISOString().slice(0, 10);
+  
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&daily=temperature_2m_max,temperature_2m_min&timezone=auto&start_date=${today}&end_date=${today}`;
+
+  let res;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    console.error('Network error on today min/max fetch:', err);
+    return null;
+  }
+  if (!res.ok) {
+    console.warn('Today min/max API returned non-ok status', res.status);
+    return null;
+  }
+  const data = await res.json();
+  if (data?.daily?.temperature_2m_max?.[0] != null && data?.daily?.temperature_2m_min?.[0] != null) {
+    return {
+      max: data.daily.temperature_2m_max[0],
+      min: data.daily.temperature_2m_min[0]
+    };
+  }
+  return null;
 }
 
-/* ------------------ Mapeamentos: descrição e ícones ------------------ */
+/**
+ * Busca previsão diária (máx/min) para os próximos 5 dias a partir de amanhã.
+ */
+async function getFiveDayForecast(latitude, longitude) {
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(today.getDate() + 1);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 4);
+  const toISODate = (d) => d.toISOString().slice(0, 10);
 
-// descrição em português baseada no weathercode
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&start_date=${toISODate(start)}&end_date=${toISODate(end)}`;
+
+  let res;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    console.error('Network error on 5-day fetch:', err);
+    throw err;
+  }
+  if (!res.ok) {
+    console.warn('5-day Weather API returned non-ok status', res.status);
+    throw new Error('Erro na API de tempo');
+  }
+  const data = await res.json();
+  return data.daily ?? null;
+}
+
+/* ------------------ Render five-day forecast UI ------------------ */
+
+function renderFiveDayForecast(daily) {
+  const container = document.getElementById('forecastContainer');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  const times = daily.time || [];
+  const maxs = daily.temperature_2m_max || [];
+  const mins = daily.temperature_2m_min || [];
+  const codes = daily.weathercode || [];
+
+  for (let i = 0; i < times.length; i++) {
+    const dateStr = times[i];
+    const date = new Date(dateStr + 'T00:00:00');
+    const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' });
+    const dayNum = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+
+    const item = document.createElement('div');
+    item.className = 'forecast-item';
+
+    const left = document.createElement('div');
+    left.className = 'forecast-left';
+
+    const info = document.createElement('div');
+    info.innerHTML = `<div style="font-weight:600;text-transform:capitalize">${weekday}</div>
+                      <div class="forecast-date">${dayNum}</div>`;
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'weather-icon';
+    iconWrap.style.width = '40px';
+    iconWrap.style.height = '40px';
+    const code = Number(codes[i]);
+    const isNight = false;
+    const cls = weatherCodeToWIClass(code, isNight);
+    iconWrap.innerHTML = `<i class="wi ${cls}" aria-hidden="true" style="font-size:32px;color:#2f6db7"></i>`;
+
+    left.appendChild(info);
+    left.appendChild(iconWrap);
+
+    const temps = document.createElement('div');
+    temps.className = 'forecast-temps';
+    const maxEl = document.createElement('div');
+    maxEl.className = 'temp-max';
+    maxEl.textContent = `${Math.round(maxs[i])}°`;
+    const minEl = document.createElement('div');
+    minEl.className = 'temp-min';
+    minEl.textContent = `${Math.round(mins[i])}°`;
+
+    temps.appendChild(maxEl);
+    temps.appendChild(minEl);
+
+    item.appendChild(left);
+    item.appendChild(temps);
+
+    container.appendChild(item);
+  }
+}
+
+/* ------------------ Mapeamentos e utilitários (comum) ------------------ */
+
 function weatherCodeToDescription(code) {
-  // grupos baseados na documentação Open-Meteo / WMO codes
   if (code === 0) return 'Céu limpo';
   if ([1, 2].includes(code)) return 'Poucas nuvens';
   if (code === 3) return 'Nublado';
@@ -447,20 +373,18 @@ function weatherCodeToDescription(code) {
   if ([56, 57].includes(code)) return 'Chuvisco (congelante)';
   if ([61, 63, 65].includes(code)) return 'Chuva';
   if ([66, 67].includes(code)) return 'Chuva (congelante)';
-  if ([71, 73, 75].includes(code)) return 'Neve';
+  if ([71, 73, 75, 85, 86].includes(code)) return 'Neve';
   if ([77].includes(code)) return 'Granizo';
   if ([80, 81, 82].includes(code)) return 'Pancadas de chuva';
-  if ([85, 86].includes(code)) return 'Pancadas de neve';
   if ([95].includes(code)) return 'Trovoada';
   if ([96, 99].includes(code)) return 'Trovoada com chuva/granizo';
   return 'Condição não especificada';
 }
 
-// carregar Weather Icons CSS dinamicamente (prefere erikflowers github pages, com fallback para CDN)
 function loadWeatherIconsCSS() {
   if (document.getElementById('weather-icons-css')) return;
 
-  const preferredHref = 'https://erikflowers.github.io/weather-icons/css/weather-icons.min.css';
+  const preferredHref = 'assets/weather-icons/css/weather-icons.min.css';
   const fallbackHref = 'https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css';
 
   const link = document.createElement('link');
@@ -469,15 +393,11 @@ function loadWeatherIconsCSS() {
   link.href = preferredHref;
   link.crossOrigin = 'anonymous';
 
-  // Caso o carregamento do preferred falhe (CORS, 404 etc), trocar para o fallback automaticamente
   link.onerror = function () {
-    console.warn('Falha ao carregar Weather Icons de erikflowers.github.io, tentando fallback CDN...');
-    // trocar apenas uma vez para evitar loop
+    console.warn('Falha ao carregar Weather Icons local, tentando CDN fallback...');
     if (link.href !== fallbackHref) {
       link.href = fallbackHref;
-      // remover onerror para evitar loop se o fallback também falhar
       link.onerror = null;
-      // re-append pode não ser necessário; mudar href já tenta carregar
     }
   };
 
@@ -488,16 +408,6 @@ function loadWeatherIconsCSS() {
   document.head.appendChild(link);
 }
 
-/*
-Mapear weathercode para classe da Weather Icons (wi-*)
-Usamos classes como:
-- wi-day-sunny / wi-night-clear
-- wi-day-cloudy / wi-cloud
-- wi-showers / wi-rain
-- wi-snow / wi-sleet
-- wi-fog
-- wi-thunderstorm
-*/
 function weatherCodeToWIClass(code, isNight) {
   if (code === 0) return isNight ? 'wi-night-clear' : 'wi-day-sunny';
   if ([1, 2].includes(code)) return isNight ? 'wi-night-partly-cloudy' : 'wi-day-sunny-overcast';
@@ -514,7 +424,6 @@ function weatherCodeToWIClass(code, isNight) {
 
 /* ------------------ Date/time helpers e hora local ------------------ */
 
-// tenta extrair a hora (0-23) a partir da string ISO retornada pela API
 function getHourFromISO(isoString) {
   try {
     if (!isoString) return new Date().getHours();
@@ -526,17 +435,14 @@ function getHourFromISO(isoString) {
   }
 }
 
-// determina se é noite com base na hora (6-18 -> dia)
 function isNightTime(isoString) {
   const h = getHourFromISO(isoString);
-  return h < 6 || h >= 19; // considera noite a partir das 19
+  return h < 6 || h >= 19;
 }
 
-// formata data/hora para "segunda-feira, 13 de outubro de 2025, 14:05"
 function formatWeatherDateTime(isoString) {
   try {
     const d = isoString ? new Date(isoString) : new Date();
-    // opções para data longa em pt-BR
     const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
       weekday: 'long',
       day: 'numeric',
@@ -545,29 +451,33 @@ function formatWeatherDateTime(isoString) {
       hour: '2-digit',
       minute: '2-digit'
     });
-    // Intl geralmente já retorna em pt-BR corretamente capitalizado conforme locale,
-    // retornamos o texto diretamente.
     return dateFormatter.format(d);
   } catch {
     return '';
   }
 }
 
+function formatLocation(geoObj) {
+  if (!geoObj) return '';
+  let parts = [geoObj.name];
+  if (geoObj.country) parts.push(geoObj.country);
+  return parts.join(', ');
+}
+
 /* ------------------ Aparência: fundo conforme hora ------------------ */
 function applyBackgroundByHour(hour) {
   try {
     const body = document.body;
-    // hora: 0-23
     if (hour >= 6 && hour < 19) {
-      // dia -> fundo claro (mantém aparência coerente com style.css)
       body.style.transition = 'background 0.6s ease';
       body.style.background = 'linear-gradient(180deg, #9fdcf5 0%, rgba(199,232,247,0.9) 40%, #e6f9ff 100%)';
       body.style.color = '';
+      body.style.backgroundAttachment = 'fixed';
     } else {
-      // noite -> fundo escuro suave
       body.style.transition = 'background 0.6s ease, color 0.4s ease';
       body.style.background = 'linear-gradient(180deg, #0f2a3d 0%, #123446 40%, #0b1f2b 100%)';
       body.style.color = '#e6f9ff';
+      body.style.backgroundAttachment = 'fixed';
     }
   } catch (err) {
     console.warn('Não foi possível aplicar fundo por hora:', err);
